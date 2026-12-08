@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ระบบเช็กคิวงาน - Chubby Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Itim&family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    @font-face {
+      font-family: 'FC Rooster';
+      src: local('FC Rooster'), local('FC Rooster Regular');
+    }
+
+    :root {
+      --bg-color: #FFF8F0;
+      --card-bg: #FFFFFF;
+      --primary-color: #FF8BA7;
+      --primary-hover: #FF6B8B;
+      --accent-color: #FFC6C7;
+      --soft-pink: #FFE5EC;
+      --text-main: #594A4E;
+      --text-sub: #8C7A7E;
+      --btn-active-text: #FFFFFF;
+    }
+
+    /* หมาอ้วน: โทนเดิม */
+    body.theme-dog {
+      --bg-color: #FFF9DB;
+      --card-bg: #FFFDF5;
+      --primary-color: #D4A373;
+      --primary-hover: #C28E5C;
+      --accent-color: #F3D999;
+      --soft-pink: #FFF0BE;
+      --text-main: #7F6A52;
+      --text-sub: #9C876E;
+      --btn-active-text: #FFFFFF;
+    }
+
+    /* เป็ดอ้วน: #d5ff00 & #ff9b00 */
+    body.theme-duck {
+      --bg-color: #F9FFE0;
+      --card-bg: #FFFFFF;
+      --primary-color: #ff9b00;
+      --primary-hover: #e68a00;
+      --accent-color: #d5ff00;
+      --soft-pink: #f1ffb8;
+      --text-main: #5c3d00;
+      --text-sub: #8a5e00;
+      --btn-active-text: #FFFFFF;
+    }
+
+    /* แรคคูนอ้วน: #F6D8E2 & #176B68 */
+    body.theme-raccoon {
+      --bg-color: #FDF2F6;
+      --card-bg: #FFFFFF;
+      --primary-color: #176B68;
+      --primary-hover: #11524F;
+      --accent-color: #F6D8E2;
+      --soft-pink: #F6D8E2;
+      --text-main: #176B68;
+      --text-sub: #477C7A;
+      --btn-active-text: #FFFFFF;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'FC Rooster', 'Mali', 'Itim', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      background-image: radial-gradient(var(--accent-color) 1.6px, transparent 1.6px);
+      background-size: 24px 24px;
+      color: var(--text-main);
+      margin: 0;
+      padding: 24px 16px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+    }
+
+    #welcomeScreen {
+      position: relative;
+      display: block;
+      background: linear-gradient(180deg, var(--card-bg) 0%, var(--soft-pink) 100%);
+      border: 4px solid var(--accent-color);
+      border-radius: 36px;
+      padding: 46px 24px 42px;
+      text-align: center;
+      box-shadow:
+        0 14px 32px rgba(255, 139, 167, 0.16),
+        inset 0 0 0 4px rgba(255, 255, 255, 0.75);
+      animation: popIn 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .sparkle {
+      position: absolute;
+      font-size: 20px;
+      opacity: 0.85;
+      pointer-events: none;
+      animation: twinkle 2.4s ease-in-out infinite;
+    }
+    .sparkle.s1 { top: 18px; left: 22px; animation-delay: 0s; }
+    .sparkle.s2 { top: 22px; right: 24px; animation-delay: 0.8s; }
+    .sparkle.s3 { bottom: 20px; left: 26px; animation-delay: 1.4s; }
+    .sparkle.s4 { bottom: 18px; right: 22px; animation-delay: 0.4s; }
+
+    .welcome-title {
+      position: relative;
+      z-index: 2;
+      font-size: 33px;
+      font-weight: 700;
+      color: var(--primary-color);
+      margin: 0 0 22px 0;
+      line-height: 1.32;
+      text-shadow: 0 3px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .animal-stage {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+
+    .pet-bubble {
+      width: 74px;
+      height: 74px;
+      background: var(--card-bg);
+      border: 3px solid var(--accent-color);
+      border-radius: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 42px;
+      box-shadow: 0 7px 14px rgba(89, 74, 78, 0.08);
+      animation: floatPet 2.8s ease-in-out infinite;
+    }
+
+    .pet-bubble:nth-child(2) {
+      animation-delay: 0.35s;
+      transform: translateY(-4px);
+    }
+
+    .pet-bubble:nth-child(3) {
+      animation-delay: 0.7s;
+    }
+
+    .start-btn {
+      position: relative;
+      z-index: 10;
+      background: linear-gradient(180deg, var(--primary-hover) 0%, var(--primary-color) 100%);
+      color: #FFFFFF;
+      border: 3px solid #FFFFFF;
+      padding: 15px 50px;
+      font-size: 23px;
+      font-weight: 700;
+      border-radius: 999px;
+      cursor: pointer;
+      letter-spacing: 1px;
+      box-shadow:
+        0 6px 0 rgba(89, 74, 78, 0.14),
+        0 12px 20px rgba(255, 107, 139, 0.25);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+
+    .start-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      filter: brightness(1.03);
+    }
+
+    .start-btn:active {
+      transform: translateY(3px) scale(0.98);
+    }
+
+    #queueScreen {
+      display: none;
+    }
+
+    body.show-queue {
+      align-items: flex-start;
+    }
+
+    body.show-queue #welcomeScreen {
+      display: none;
+    }
+
+    body.show-queue #queueScreen {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .back-btn {
+      background: var(--card-bg);
+      border: 2px solid var(--accent-color);
+      color: var(--text-main);
+      padding: 8px 18px;
+      border-radius: 99px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .back-btn:hover {
+      background: var(--soft-pink);
+    }
+
+    .brand-label {
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--primary-color);
+      background: var(--card-bg);
+      padding: 6px 14px;
+      border-radius: 99px;
+      border: 2px solid var(--accent-color);
+    }
+
+    .queue-header {
+      background: linear-gradient(135deg, var(--card-bg) 0%, var(--soft-pink) 100%);
+      border: 3px solid var(--accent-color);
+      border-radius: 26px;
+      padding: 18px 20px;
+      text-align: center;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+      transition: all 0.3s ease;
+    }
+
+    .queue-header h2 {
+      color: var(--primary-color);
+      font-size: 28px;
+      margin: 0 0 4px 0;
+    }
+
+    .queue-header p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: var(--card-bg);
+      border: 2px solid var(--accent-color);
+      color: var(--text-main);
+      padding: 9px 18px;
+      border-radius: 99px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--primary-color);
+      border-color: var(--primary-color);
+      color: var(--btn-active-text);
+      transform: translateY(-2px);
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 13px 20px;
+      font-size: 16px;
+      border: 3px solid var(--accent-color);
+      border-radius: 20px;
+      background: var(--card-bg);
+      color: var(--text-main);
+      margin-bottom: 20px;
+      outline: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+      transition: all 0.25s ease;
+    }
+
+    .search-box:focus {
+      border-color: var(--primary-color);
+    }
+
+    .queue-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .queue-card {
+      background: var(--card-bg);
+      border: 2.5px solid var(--accent-color);
+      border-left: 8px solid var(--primary-color);
+      border-radius: 22px;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.25s ease;
+    }
+
+    .queue-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.07);
+    }
+
+    .info h3 {
+      margin: 0 0 6px 0;
+      font-size: 20px;
+      color: var(--text-main);
+    }
+
+    .info p {
+      margin: 4px 0;
+      font-size: 15px;
+      color: var(--text-sub);
+    }
+
+    .staff-tag {
+      display: inline-block;
+      background: var(--soft-pink);
+      border: 1.5px solid var(--accent-color);
+      color: var(--text-main);
+      padding: 3px 12px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      padding: 8px 16px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      background: #E0E7FF;
+      color: #3730A3;
+    }
+    .badge.review { background: #FCE7F3; color: #9D174D; }
+    .badge.working { background: #FEF3C7; color: #92400E; }
+    .badge.waiting { background: #F3E8FF; color: #6B21A8; }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 46px 24px;
+      text-align: center;
+      border: 3px dashed var(--accent-color);
+    }
+    .empty-state h3 { margin: 0 0 8px 0; color: var(--primary-color); font-size: 22px; }
+    .empty-state p { margin: 0; color: var(--text-sub); font-size: 16px; }
+
+    .loading { text-align: center; color: var(--text-sub); padding: 40px; font-size: 17px; }
+
+    @media (min-width: 640px) {
+      .container { max-width: 820px; }
+      #welcomeScreen { padding: 56px 40px 52px; border-radius: 42px; }
+      .welcome-title { font-size: 40px; margin-bottom: 26px; }
+      .animal-stage { gap: 18px; margin-bottom: 34px; }
+      .pet-bubble { width: 92px; height: 92px; border-radius: 28px; font-size: 52px; }
+      .start-btn { padding: 16px 56px; font-size: 24px; }
+      .queue-header h2 { font-size: 32px; }
+    }
+
+    @media (min-width: 1024px) {
+      .container { max-width: 1040px; }
+      #welcomeScreen { max-width: 720px; margin: 0 auto; padding: 64px 48px 58px; }
+      .welcome-title { font-size: 44px; margin-bottom: 28px; }
+      .animal-stage { gap: 22px; margin-bottom: 38px; }
+      .pet-bubble { width: 104px; height: 104px; border-radius: 32px; font-size: 58px; }
+      .start-btn { padding: 18px 62px; font-size: 26px; }
+      .queue-grid { grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    }
+
+    @keyframes floatPet {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { transform: scale(0.9) rotate(0deg); opacity: 0.65; }
+      50% { transform: scale(1.15) rotate(12deg); opacity: 1; }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="welcomeScreen">
+      <span class="sparkle s1">✦</span>
+      <span class="sparkle s2">✿</span>
+      <span class="sparkle s3">✿</span>
+      <span class="sparkle s4">✦</span>
+
+      <h1 class="welcome-title">ยินดีต้อนรับสู่ร้าน<br>Chubby Shop</h1>
+
+      <div class="animal-stage">
+        <div class="pet-bubble">🐶</div>
+        <div class="pet-bubble">🦆</div>
+        <div class="pet-bubble">🦝</div>
+      </div>
+
+      <button type="button" id="startBtn" class="start-btn" onclick="goToQueuePage()">START</button>
+    </div>
+
+    <div id="queueScreen">
+      <div class="top-bar">
+        <button type="button" id="backBtn" class="back-btn" onclick="goToWelcomePage()">⬅️ กลับหน้าหลัก</button>
+        <span class="brand-label">Chubby Shop</span>
+      </div>
+
+      <div class="queue-header">
+        <h2 id="queueHeading">🎨 เช็กสถานะคิวงาน</h2>
+        <p id="queueSubtitle">เลือกดูคิวของพนักงานแต่ละคนหรือค้นหารหัสคิวได้เลย</p>
+      </div>
+
+      <div class="filter-tabs" id="staffTabs">
+        <button type="button" class="tab-btn active" onclick="selectStaff('ทั้งหมด', this)">ทั้งหมด</button>
+        <button type="button" class="tab-btn" onclick="selectStaff('หมาอ้วน', this)">🐶 หมาอ้วน</button>
+        <button type="button" class="tab-btn" onclick="selectStaff('เป็ดอ้วน', this)">🦆 เป็ดอ้วน</button>
+        <button type="button" class="tab-btn" onclick="selectStaff('แรคคูนอ้วน', this)">🦝 แรคคูนอ้วน</button>
+      </div>
+
+      <input type="text" id="searchInput" class="search-box" placeholder="🔍 ค้นหารหัสคิว หรือชื่อลูกค้า..." onkeyup="applyFilters()">
+
+      <div id="queueList" class="loading">กำลังโหลดข้อมูลคิวงาน...</div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwI5w_lVGi-9H82gGFFqjXQoFkyfiPZZi8PfJOVfEVtH0mX0S0RNRe5IFlSjHZfIHlO/exec?api=queue';
+
+    var allQueues = [];
+    var currentStaff = 'ทั้งหมด';
+
+    function goToQueuePage() {
+      document.body.classList.add('show-queue');
+      document.getElementById('welcomeScreen').style.display = 'none';
+      document.getElementById('queueScreen').style.display = 'block';
+    }
+
+    function goToWelcomePage() {
+      document.body.classList.remove('show-queue');
+      applyStaffTheme('ทั้งหมด');
+      document.getElementById('queueScreen').style.display = 'none';
+      document.getElementById('welcomeScreen').style.display = 'block';
+    }
+
+    function applyStaffTheme(staffName) {
+      document.body.classList.remove('theme-dog', 'theme-duck', 'theme-raccoon');
+      var heading = document.getElementById('queueHeading');
+      var subtitle = document.getElementById('queueSubtitle');
+
+      if (staffName === 'หมาอ้วน') {
+        document.body.classList.add('theme-dog');
+        heading.textContent = '🐶 คิวงานของหมาอ้วน';
+        subtitle.textContent = 'กำลังดูคิวงานโซนหมาอ้วนสุดน่ารัก';
+      } else if (staffName === 'เป็ดอ้วน') {
+        document.body.classList.add('theme-duck');
+        heading.textContent = '🦆 คิวงานของเป็ดอ้วน';
+        subtitle.textContent = 'กำลังดูคิวงานโซนเป็ดอ้วนสุดจี๊ด';
+      } else if (staffName === 'แรคคูนอ้วน') {
+        document.body.classList.add('theme-raccoon');
+        heading.textContent = '🦝 คิวงานของแรคคูนอ้วน';
+        subtitle.textContent = 'กำลังดูคิวงานโซนแรคคูนอ้วนสุดคูล';
+      } else {
+        heading.textContent = '🎨 เช็กสถานะคิวงาน';
+        subtitle.textContent = 'เลือกดูคิวของพนักงานแต่ละคนหรือค้นหารหัสคิวได้เลย';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      fetch(API_URL)
+        .then(function(res) { return res.json(); })
+        .then(function(json) {
+          renderQueues((json && json.queues) ? json.queues : []);
+        })
+        .catch(function() {
+          document.getElementById('queueList').innerHTML = 'เกิดข้อผิดพลาดในการโหลดข้อมูล';
+        });
+    });
+
+    function getStaffEmoji(staffName) {
+      if (staffName.indexOf('หมาอ้วน') !== -1) return '🐶';
+      if (staffName.indexOf('เป็ดอ้วน') !== -1) return '🦆';
+      if (staffName.indexOf('แรคคูนอ้วน') !== -1) return '🦝';
+      return '🧸';
+    }
+
+    function getBadgeClass(status) {
+      if (status.indexOf('รอตรวจงาน') !== -1) return 'review';
+      if (status.indexOf('ร่าง') !== -1 || status.indexOf('ตัดเส้น') !== -1 || status.indexOf('ลงสี') !== -1 || status.indexOf('กำลัง') !== -1) return 'working';
+      return 'waiting';
+    }
+
+    function renderQueues(data) {
+      allQueues = data || [];
+      applyFilters();
+    }
+
+    function selectStaff(staffName, btnElement) {
+      currentStaff = staffName;
+      applyStaffTheme(staffName);
+
+      var tabs = document.querySelectorAll('.tab-btn');
+      for (var i = 0; i < tabs.length; i++) {
+        tabs[i].classList.remove('active');
+      }
+      if (btnElement) btnElement.classList.add('active');
+      applyFilters();
+    }
+
+    function applyFilters() {
+      var keyword = document.getElementById('searchInput').value.toLowerCase();
+
+      var filtered = allQueues.filter(function(item) {
+        var matchStaff = (currentStaff === 'ทั้งหมด') || (item.staff.indexOf(currentStaff) !== -1);
+        var matchKeyword = (item.id.toLowerCase().indexOf(keyword) !== -1) || (item.customerName.toLowerCase().indexOf(keyword) !== -1);
+        return matchStaff && matchKeyword;
+      });
+
+      displayList(filtered);
+    }
+
+    function displayList(list) {
+      var container = document.getElementById('queueList');
+      var searchBox = document.getElementById('searchInput');
+      container.className = 'queue-grid';
+
+      if (allQueues.length === 0) {
+        searchBox.style.display = 'none';
+        container.innerHTML = '<div class="empty-state"><h3>✨ ตอนนี้คิวว่างทั้งหมด! พร้อมรับงานทันที</h3><p>สามารถกดตั๋วเพื่อสั่งงานหรือจองคิวได้เลยนะคะ☺️💕</p></div>';
+        return;
+      }
+
+      searchBox.style.display = 'block';
+
+      if (list.length === 0) {
+        var staffText = currentStaff === 'ทั้งหมด' ? 'ที่ค้นหา' : 'ของ "' + currentStaff + '"';
+        container.innerHTML = '<div class="empty-state"><h3>✨ ไม่มีคิวค้าง' + staffText + '</h3><p>สามารถกดตั๋วเพื่อสั่งงานหรือจองคิวได้เลยนะคะ☺️💕</p></div>';
+        return;
+      }
+
+      var html = '';
+      for (var i = 0; i < list.length; i++) {
+        var item = list[i];
+        html += '<div class="queue-card">' +
+          '<div class="info">' +
+            '<span class="staff-tag">' + getStaffEmoji(item.staff) + ' ' + item.staff + '</span>' +
+            '<h3>#' + item.id + ' — ' + item.customerName + '</h3>' +
+            '<p><strong>ประเภทงาน:</strong> ' + item.type + '</p>' +
+            '<p><strong>หมายเหตุ:</strong> ' + item.note + '</p>' +
+          '</div>' +
+          '<span class="badge ' + getBadgeClass(item.status) + '">' + item.status + '</span>' +
+        '</div>';
+      }
+      container.innerHTML = html;
+    }
+  </script>
+</body>
+</html>
