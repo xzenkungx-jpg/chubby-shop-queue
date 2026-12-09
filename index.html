@@ -208,22 +208,23 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-bottom: 16px;
     }
 
-    .back-btn {
+    .back-btn, .refresh-btn {
       background: var(--card-bg);
       border: 2px solid var(--accent-color);
       color: var(--text-main);
-      padding: 8px 18px;
+      padding: 8px 16px;
       border-radius: 99px;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
     }
 
-    .back-btn:hover {
+    .back-btn:hover, .refresh-btn:hover {
       background: var(--soft-pink);
     }
 
@@ -443,7 +444,10 @@
     <div id="queueScreen">
       <div class="top-bar">
         <button type="button" id="backBtn" class="back-btn" onclick="goToWelcomePage()">⬅️ กลับหน้าหลัก</button>
-        <span class="brand-label">Chubby Shop</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" id="refreshBtn" class="refresh-btn" onclick="loadQueues()">🔄 รีเฟรช</button>
+          <span class="brand-label">Chubby Shop</span>
+        </div>
       </div>
 
       <div class="queue-header">
@@ -465,15 +469,86 @@
   </div>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwI5w_lVGi-9H82gGFFqjXQoFkyfiPZZi8PfJOVfEVtH0mX0S0RNRe5IFlSjHZfIHlO/exec?api=queue';
+    const API_BASE_URL = 'https://script.google.com/macros/s/AKfycbwI5w_lVGi-9H82gGFFqjXQoFkyfiPZZi8PfJOVfEVtH0mX0S0RNRe5IFlSjHZfIHlO/exec';
 
     var allQueues = [];
     var currentStaff = 'ทั้งหมด';
+
+    function fetchQueueViaJsonp(timeoutMs) {
+      return new Promise(function(resolve, reject) {
+        var callbackName = 'chubbyQueueCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        var script = document.createElement('script');
+        var done = false;
+
+        var timer = setTimeout(function() {
+          if (done) return;
+          done = true;
+          cleanup();
+          reject(new Error('timeout'));
+        }, timeoutMs || 10000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          if (script.parentNode) {
+            script.parentNode.removeChild(script);
+          }
+          try {
+            delete window[callbackName];
+          } catch (e) {
+            window[callbackName] = undefined;
+          }
+        }
+
+        window[callbackName] = function(json) {
+          if (done) return;
+          done = true;
+          cleanup();
+          resolve(json);
+        };
+
+        script.onerror = function() {
+          if (done) return;
+          done = true;
+          cleanup();
+          reject(new Error('script error'));
+        };
+
+        script.src = API_BASE_URL + '?api=queue&callback=' + encodeURIComponent(callbackName) + '&_t=' + Date.now();
+        document.body.appendChild(script);
+      });
+    }
+
+    function loadQueues() {
+      var listEl = document.getElementById('queueList');
+      listEl.className = 'loading';
+      listEl.innerHTML = 'กำลังโหลดข้อมูลคิวงาน...';
+
+      var url = API_BASE_URL + '?api=queue&_t=' + Date.now();
+      fetch(url, { cache: 'no-store' })
+        .then(function(res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        })
+        .then(function(json) {
+          renderQueues((json && json.queues) ? json.queues : []);
+        })
+        .catch(function() {
+          fetchQueueViaJsonp(10000)
+            .then(function(json) {
+              renderQueues((json && json.queues) ? json.queues : []);
+            })
+            .catch(function() {
+              listEl.className = '';
+              listEl.innerHTML = '<div class="empty-state"><h3>โหลดข้อมูลคิวไม่สำเร็จ</h3><p>กดปุ่มรีเฟรชอีกครั้ง หรือตรวจว่า Deploy ของ Apps Script เป็นเวอร์ชันล่าสุดและสิทธิ์เป็น Anyone แล้วหรือยังครับ</p></div>';
+            });
+        });
+    }
 
     function goToQueuePage() {
       document.body.classList.add('show-queue');
       document.getElementById('welcomeScreen').style.display = 'none';
       document.getElementById('queueScreen').style.display = 'block';
+      loadQueues();
     }
 
     function goToWelcomePage() {
@@ -507,14 +582,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', function() {
-      fetch(API_URL)
-        .then(function(res) { return res.json(); })
-        .then(function(json) {
-          renderQueues((json && json.queues) ? json.queues : []);
-        })
-        .catch(function() {
-          document.getElementById('queueList').innerHTML = 'เกิดข้อผิดพลาดในการโหลดข้อมูล';
-        });
+      loadQueues();
     });
 
     function getStaffEmoji(staffName) {
